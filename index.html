@@ -326,6 +326,9 @@ svg rect.off { fill: var(--field); stroke: var(--rule-2); stroke-width: 1; }
 .xp .btn { align-self: flex-start; height: 27px; }
 .refs { margin: 14px 0 0; padding-left: 20px; font-size: 12.5px; color: var(--ink-2); }
 .refs li { margin: 3px 0; }
+.refs .rlinks { display: inline-flex; flex-wrap: wrap; gap: 3px 5px; margin-left: 3px; vertical-align: 1px; }
+.refs .rlinks a { font-size: 11px; line-height: 16px; color: var(--blue); text-decoration: none; border: 1px solid color-mix(in srgb, var(--blue) 40%, transparent); border-radius: 9px; padding: 0 6px; white-space: nowrap; }
+.refs .rlinks a:hover, .refs .rlinks a:focus-visible { background: color-mix(in srgb, var(--blue) 12%, transparent); text-decoration: underline; }
 kbd { font: 600 11px var(--f-ui); border: 1px solid var(--rule-2); border-bottom-width: 2px; border-radius: 3px; padding: 0 5px; background: var(--field); color: var(--ink); }
 h3.sub { margin: 18px 0 0; font-size: 11px; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; font-stretch: 85%; color: var(--ink-3); }
 
@@ -500,20 +503,20 @@ h3.sub { margin: 18px 0 0; font-size: 11px; font-weight: 650; letter-spacing: .1
         <div class="xps" id="xps"></div>
         <h3 class="sub">Further reading</h3>
         <ol class="refs">
-          <li>J. von Neumann, <i>Theory of Self-Reproducing Automata</i>, ed. A. W. Burks. University of Illinois Press, 1966.</li>
-          <li>M. Gardner, “Mathematical Games: The fantastic combinations of John Conway's new solitaire game ‘life’”, <i>Scientific American</i> 223(4), 120–123, 1970.</li>
-          <li>S. Wolfram, “Statistical mechanics of cellular automata”, <i>Reviews of Modern Physics</i> 55, 601–644, 1983.</li>
-          <li>C. Bays, “Candidates for the Game of Life in three dimensions”, <i>Complex Systems</i> 1, 373–400, 1987.</li>
-          <li>S. Wolfram, <i>A New Kind of Science</i>. Wolfram Media, 2002.</li>
-          <li>M. Cook, “Universality in elementary cellular automata”, <i>Complex Systems</i> 15, 1–40, 2004.</li>
-          <li>A. M. Turing, “The chemical basis of morphogenesis”, <i>Philosophical Transactions of the Royal Society B</i> 237, 37–72, 1952.</li>
-          <li>J. M. Greenberg and S. P. Hastings, “Spatial patterns for discrete models of diffusion in excitable media”, <i>SIAM Journal on Applied Mathematics</i> 34(3), 515–523, 1978.</li>
-          <li>T. Toffoli and N. Margolus, <i>Cellular Automata Machines</i>. MIT Press, 1987.</li>
-          <li>C. G. Langton, “Computation at the edge of chaos: phase transitions and emergent computation”, <i>Physica D</i> 42, 12–37, 1990.</li>
-          <li>R. Fisch, J. Gravner and D. Griffeath, “Threshold-range scaling of excitable cellular automata”, <i>Statistics and Computing</i> 1, 23–39, 1991.</li>
-          <li>J. E. Pearson, “Complex patterns in a simple system”, <i>Science</i> 261, 189–192, 1993.</li>
-          <li>S. Rafler, “Generalization of Conway's ‘Game of Life’ to a continuous domain: SmoothLife”, arXiv:1111.1567, 2011.</li>
-          <li>B. W.-C. Chan, “Lenia: Biology of Artificial Life”, <i>Complex Systems</i> 28(3), 251–286, 2019.</li>
+          <li>J. von Neumann, <i>Theory of Self-Reproducing Automata</i>, ed. A. W. Burks. University of Illinois Press, 1966. <span class="rlinks"><a href="https://search.worldcat.org/search?q=ti%3ATheory+of+Self-Reproducing+Automata+au%3Avon+Neumann" target="_blank" rel="noopener noreferrer" title="Search WorldCat, the catalogue of the world’s libraries">find in a library ↗</a></span></li>
+          <li>M. Gardner, “Mathematical Games: The fantastic combinations of John Conway's new solitaire game ‘life’”, <i>Scientific American</i> 223(4), 120–123, 1970. <span class="rlinks"><a href="https://doi.org/10.1038/scientificamerican1070-120" target="_blank" rel="noopener noreferrer" title="https://doi.org/10.1038/scientificamerican1070-120">DOI 10.1038/scientificamerican1070-120 ↗</a></span></li>
+          <li>S. Wolfram, “Statistical mechanics of cellular automata”, <i>Reviews of Modern Physics</i> 55, 601–644, 1983. <span class="rlinks"><a href="https://doi.org/10.1103/RevModPhys.55.601" target="_blank" rel="noopener noreferrer" title="https://doi.org/10.1103/RevModPhys.55.601">DOI 10.1103/RevModPhys.55.601 ↗</a></span></li>
+          <li>C. Bays, “Candidates for the Game of Life in three dimensions”, <i>Complex Systems</i> 1, 373–400, 1987. <span class="rlinks"><a href="https://www.complex-systems.com/abstracts/v01_i03_a01/" target="_blank" rel="noopener noreferrer" title="https://www.complex-systems.com/abstracts/v01_i03_a01/">publisher page ↗</a></span></li>
+          <li>S. Wolfram, <i>A New Kind of Science</i>. Wolfram Media, 2002. <span class="rlinks"><a href="https://www.wolframscience.com/nks/" target="_blank" rel="noopener noreferrer" title="https://www.wolframscience.com/nks/">free online ↗</a></span></li>
+          <li>M. Cook, “Universality in elementary cellular automata”, <i>Complex Systems</i> 15, 1–40, 2004. <span class="rlinks"><a href="https://www.complex-systems.com/abstracts/v15_i01_a01/" target="_blank" rel="noopener noreferrer" title="https://www.complex-systems.com/abstracts/v15_i01_a01/">publisher page ↗</a></span></li>
+          <li>A. M. Turing, “The chemical basis of morphogenesis”, <i>Philosophical Transactions of the Royal Society B</i> 237, 37–72, 1952. <span class="rlinks"><a href="https://doi.org/10.1098/rstb.1952.0012" target="_blank" rel="noopener noreferrer" title="https://doi.org/10.1098/rstb.1952.0012">DOI 10.1098/rstb.1952.0012 ↗</a></span></li>
+          <li>J. M. Greenberg and S. P. Hastings, “Spatial patterns for discrete models of diffusion in excitable media”, <i>SIAM Journal on Applied Mathematics</i> 34(3), 515–523, 1978. <span class="rlinks"><a href="https://doi.org/10.1137/0134040" target="_blank" rel="noopener noreferrer" title="https://doi.org/10.1137/0134040">DOI 10.1137/0134040 ↗</a></span></li>
+          <li>T. Toffoli and N. Margolus, <i>Cellular Automata Machines</i>. MIT Press, 1987. <span class="rlinks"><a href="https://doi.org/10.7551/mitpress/1763.001.0001" target="_blank" rel="noopener noreferrer" title="https://doi.org/10.7551/mitpress/1763.001.0001">DOI 10.7551/mitpress/1763.001.0001 ↗</a></span></li>
+          <li>C. G. Langton, “Computation at the edge of chaos: phase transitions and emergent computation”, <i>Physica D</i> 42, 12–37, 1990. <span class="rlinks"><a href="https://doi.org/10.1016/0167-2789(90)90064-V" target="_blank" rel="noopener noreferrer" title="https://doi.org/10.1016/0167-2789(90)90064-V">DOI 10.1016/0167-2789(90)90064-V ↗</a></span></li>
+          <li>R. Fisch, J. Gravner and D. Griffeath, “Threshold-range scaling of excitable cellular automata”, <i>Statistics and Computing</i> 1, 23–39, 1991. <span class="rlinks"><a href="https://doi.org/10.1007/BF01890834" target="_blank" rel="noopener noreferrer" title="https://doi.org/10.1007/BF01890834">DOI 10.1007/BF01890834 ↗</a></span></li>
+          <li>J. E. Pearson, “Complex patterns in a simple system”, <i>Science</i> 261, 189–192, 1993. <span class="rlinks"><a href="https://doi.org/10.1126/science.261.5118.189" target="_blank" rel="noopener noreferrer" title="https://doi.org/10.1126/science.261.5118.189">DOI 10.1126/science.261.5118.189 ↗</a></span></li>
+          <li>S. Rafler, “Generalization of Conway's ‘Game of Life’ to a continuous domain: SmoothLife”, arXiv:1111.1567, 2011. <span class="rlinks"><a href="https://arxiv.org/abs/1111.1567" target="_blank" rel="noopener noreferrer" title="https://arxiv.org/abs/1111.1567">arXiv ↗</a></span></li>
+          <li>B. W.-C. Chan, “Lenia: Biology of Artificial Life”, <i>Complex Systems</i> 28(3), 251–286, 2019. <span class="rlinks"><a href="https://doi.org/10.25088/ComplexSystems.28.3.251" target="_blank" rel="noopener noreferrer" title="https://doi.org/10.25088/ComplexSystems.28.3.251">DOI 10.25088/ComplexSystems.28.3.251 ↗</a></span></li>
         </ol>
       </section>
     </main>
