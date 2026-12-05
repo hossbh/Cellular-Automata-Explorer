@@ -337,28 +337,37 @@ h3.sub { margin: 18px 0 0; font-size: 11px; font-weight: 650; letter-spacing: .1
 .toast.on { opacity: 1; transform: translate(-50%, 0); }
 @media (max-width: 640px) { .v3hud { left: 8px; right: 8px; justify-content: flex-start; font-size: 12px; } .cb-r { margin-left: 0; } .plate { padding: 12px 12px 14px; } }
 @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+
+/* ---------- solid background; a title-only header; the setup strip sits at the top of Fig. 1 ---------- */
+body { background-image: none; }
+.tb { display: block; border: 1.5px solid var(--ink); background: var(--sheet); }
+.tb-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; padding: 9px 18px 10px; border: 0; }
+.tb h1 { font-size: clamp(22px, 2.6vw, 32px); }
+.tb .kicker { margin: 0; }
+.ctl.tb-grid { margin: 0 0 12px; border: 1px solid var(--rule-2); background: var(--sheet); border-radius: 2px; }
+body.shot .ctl { display: none !important; }
+.ctl.tb-grid { grid-template-columns: minmax(230px, 1.1fr) minmax(190px, 1fr) minmax(0, 2.5fr); }
+.ctl.tb-grid > .tb-c { border: 0; border-right: 1px solid var(--rule-2); grid-column: auto; }
+.ctl.tb-grid > .tb-c:nth-child(3) { border-right: 0; }
+.ctl.tb-grid > .tb-c:nth-child(4) { grid-column: 1 / -1; border-right: 0; border-top: 1px solid var(--rule-2); }
+.lead { margin: 0 0 14px; max-width: 86ch; color: var(--ink-2); font-size: 14px; }
+@media (max-width: 1300px) {
+  .ctl.tb-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .ctl.tb-grid > .tb-c:nth-child(2) { border-right: 0; }
+  .ctl.tb-grid > .tb-c:nth-child(3) { grid-column: 1 / -1; border-top: 1px solid var(--rule-2); }
+}
+@media (max-width: 560px) {
+  .ctl.tb-grid { grid-template-columns: minmax(0, 1fr); }
+  .ctl.tb-grid > .tb-c { grid-column: 1 / -1; border-right: 0; }
+  .ctl.tb-grid > .tb-c + .tb-c { border-top: 1px solid var(--rule-2); }
+}
 </style>
 </head>
 <body>
 <div class="page">
 
   <header class="tb">
-    <div class="tb-name">
-      <p class="kicker">Complex systems · 3-D cellular automata · live simulator</p>
-      <h1>Cellular Automata Explorer</h1>
-      <p class="tb-sub">Every cell follows the same short rule, looking only at its neighbours, yet crystals, clouds, gliders and fractals appear. Pick a case, press play, then change one number and see what happens.</p>
-    </div>
-    <dl class="tb-grid">
-      <div class="tb-c c1"><dt>Case library</dt><dd class="row"><select class="sel grow" id="caseSel" aria-label="Case library"></select><button class="btn" id="caseReset" title="Restore this case's original settings">Reset</button></dd></div>
-      <div class="tb-c"><dt>Behaviour</dt><dd class="tb-beh" id="tbBeh"></dd></div>
-      <div class="tb-c span2"><dt>Automaton</dt><dd><div class="seg wide" id="modeSeg">
-        <button class="seg-b" data-v="3d" title="Life-like rules in a 3-D volume">3-D volume</button>
-        <button class="seg-b" data-v="2d" title="A 2-D rule; time is stacked upward">2-D + time</button>
-        <button class="seg-b" data-v="1d" title="An elementary 1-D rule; time runs downward">1-D + time</button>
-        <button class="seg-b" data-v="cyc" title="Cyclic and excitable automata: colours chase each other round a loop">Cyclic</button>
-        <button class="seg-b" data-v="cont" title="Continuous automata: real-valued cells, smooth kernels (Lenia) and reaction–diffusion">Continuous</button></div></dd></div>
-      <div class="tb-c span2"><dt>Rule</dt><dd class="tb-rule" id="tbRule"></dd></div>
-    </dl>
+    <div class="tb-name"><h1>Cellular Automata Explorer</h1><p class="kicker">Complex systems · 3-D cellular automata · live simulator</p></div>
   </header>
 
   <nav class="jump" aria-label="Sections">
@@ -384,6 +393,17 @@ h3.sub { margin: 18px 0 0; font-size: 11px; font-weight: 650; letter-spacing: .1
       <!-- Fig 1 -->
       <section class="plate" id="fig1">
         <div class="plate-h"><span class="fig">Fig. 1</span><h2 id="f1title">The automaton in 3-D</h2><div class="tools"><div class="seg" id="colorSeg" aria-label="Colour by"></div></div></div>
+        <dl class="tb-grid ctl" aria-label="Setup">
+          <div class="tb-c c1"><dt>Case library</dt><dd class="row"><select class="sel grow" id="caseSel" aria-label="Case library"></select><button class="btn" id="caseReset" title="Restore this case's original settings">Reset</button></dd></div>
+          <div class="tb-c"><dt>Behaviour</dt><dd class="tb-beh" id="tbBeh"></dd></div>
+          <div class="tb-c span2"><dt>Automaton</dt><dd><div class="seg wide" id="modeSeg">
+          <button class="seg-b" data-v="3d" title="Life-like rules in a 3-D volume">3-D volume</button>
+          <button class="seg-b" data-v="2d" title="A 2-D rule; time is stacked upward">2-D + time</button>
+          <button class="seg-b" data-v="1d" title="An elementary 1-D rule; time runs downward">1-D + time</button>
+          <button class="seg-b" data-v="cyc" title="Cyclic and excitable automata: colours chase each other round a loop">Cyclic</button>
+          <button class="seg-b" data-v="cont" title="Continuous automata: real-valued cells, smooth kernels (Lenia) and reaction–diffusion">Continuous</button></div></dd></div>
+          <div class="tb-c span2"><dt>Rule</dt><dd class="tb-rule" id="tbRule"></dd></div>
+        </dl>
         <div class="intro" id="caseNote"></div>
         <div class="v3top">
           <div class="tools left">
@@ -451,6 +471,7 @@ h3.sub { margin: 18px 0 0; font-size: 11px; font-weight: 650; letter-spacing: .1
       <!-- Fig 5 -->
       <section class="plate" id="fig5">
         <div class="plate-h"><span class="fig">Fig. 5</span><h2>Learn: how cellular automata work</h2></div>
+        <p class="lead">Every cell follows the same short rule, looking only at its neighbours, yet crystals, clouds, gliders and fractals appear. Pick a case, press play, then change one number and see what happens.</p>
         <div class="learn">
           <div class="lc"><h3>What is a cellular automaton?</h3>
             <p>A grid of cells, each in some <b>state</b>. At every tick of a clock, every cell looks at its <b>neighbourhood</b> and applies the same <b>rule</b> to decide its next state.</p>
