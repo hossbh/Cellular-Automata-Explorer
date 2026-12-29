@@ -2418,8 +2418,20 @@ const REF_SRC = {
   "finger": ["Science News: how fingerprints form", "https://sciencenews.org/article/fingerprints-form-mystery"],
   "ash": ["On the final density of Life (arXiv)", "https://arxiv.org/abs/1809.03266"],
   "pearson": ["Pearson 1993, Complex Patterns in a Simple System", "https://arxiv.org/abs/patt-sol/9304003"],
+  "wue": ["Wuensche and Gómez Soto 2021, isotropic automata", "https://ar5iv.labs.arxiv.org/html/2008.11279"],
+  "nks182": ["Wolfram, A New Kind of Science, p. 182", "https://www.wolframscience.com/nks/p182"],
+  "nks258": ["Wolfram, A New Kind of Science, p. 258", "https://wolframscience.com/nks/p258/"],
+  "chre": ["Chen and Redner, majority rule", "https://ar5iv.labs.arxiv.org/html/cond-mat/0408219"],
+  "odw": ["O’Dwyer, the Star Wars automaton", "https://quuxplusone.github.io/blog/2020/06/29/star-wars-ca"],
+  "lwmaze": ["LifeWiki: Maze", "https://www.conwaylife.com/wiki/Maze"],
+  "kawa": ["Kawaharada, Rule 150", "https://arxiv.org/pdf/2008.13217"],
+  "fisch": ["Fisch, Gravner and Griffeath 1991", "https://www.math.ucdavis.edu/~gravner/papers/cca.pdf"],
+  "davi": ["Davidsen, Glass and Kapral, spirals on closed surfaces", "https://arxiv.org/pdf/nlin/0308034"],
 };
 const CASE_REFS = {
+  "symmetry": [["wue", "rules that treat all directions alike keep a symmetric start symmetric"]],
+  "crystal": [["nks182", "growth across the six faces of a cube gives an octahedron"]],
+  "clouds": [["chre", "domains grow, and the majority at the start decides the outcome"]],
   "bays": [["bays", "a glider and bounded growth are the two demands; 4555 and 5766 meet both"]],
   "life-r": [["life", "the R-pentomino runs for 1103 generations"]],
   "life-gun": [["life", "the 50-dollar prize, Gosper’s gun, gliders as signals, any computation"], ["speed", "c is one cell per generation"]],
@@ -2428,20 +2440,25 @@ const CASE_REFS = {
   "life-soup": [["ash", "about 2.87% of the cells remain alive"], ["life", "blocks, beehives and blinkers are common"]],
   "life-async": [["async", "Life loses its typical behaviour without a common clock"]],
   "brain": [["brain", "three states, birth with exactly two, most patterns move"]],
+  "starwars": [["odw", "birth with 2, survival with 3 to 5, and many moving forms"]],
   "highlife": [["like", "a small pattern that copies itself"]],
   "seeds": [["like", "no cell survives, yet patterns explode"]],
   "daynight": [["like", "live and dead cells play the same role"]],
+  "maze": [["lwmaze", "most random starts grow into walls that outline corridors"]],
   "replicator": [["like", "every pattern is replaced by copies of itself"]],
   "r30": [["r30", "the formula, and that it passes many tests for randomness"], ["ms", "an attack that recovers the state from known output"]],
   "r90": [["r90", "Pascal’s triangle modulo 2 and additivity"]],
   "r110": [["r110", "Cook’s proof through another universal system"]],
   "r184": [["r184", "cars are conserved, the change at density one half, the link to Nagel–Schreckenberg"]],
+  "r30cyl": [["nks258", "n cells have 2ⁿ states, so every run must repeat"]],
+  "r150": [["kawa", "dimension log(1 + √5)/log 2, about 1.694"]],
   "r54": [["r54", "moving particles, their collisions, and that universality is not shown"]],
   "r150rev": [["second", "combining with the previous state makes any rule reversible"]],
   "cyc-demons": [["cyc", "noise, then blocks, then spirals that take over"]],
   "cyc-spiral": [["cyc", "a spiral keeps itself going"]],
   "cyc-r3": [["cyc", "high thresholds prevent spirals"]],
   "cyc-gh": [["gh", "resting, excited and refractory cells"], ["excit", "the refractory period, and spirals linked to dangerous heart rhythms"]],
+  "cyc-helix": [["fisch", "each cell runs through all N states, so the period is N"], ["davi", "on a closed surface the turning numbers of the spirals add up to zero"]],
   "orbium": [["lenia", "a continuous automaton with a growth function"], ["chan", "over 400 species, many found by interactive search"]],
   "lenia-soup": [["lenia", "the rule behind the picture"]],
   "gs-mitosis": [["pearson", "spots grow and divide in two"]],
@@ -2483,11 +2500,22 @@ const CASE_CALC = {
   "orbium-stack": "the speed stays at 6.15 cells per unit of time, within 0.2%",
   "lenia-soup": "of 60 random starts of six blobs, 51 died, 3 or 4 gave a creature and 5 spread",
 };
+/* Cases without an outside paper: they describe only this program, or (marked ~) a paper was looked for and not found. */
+const CASE_NOPAPER = {
+  "445": "~hobby programs list this rule, but its behaviour was only measured here",
+  "arch": "~the behaviour of this rule was only measured here",
+  "pyro": "~hobby programs list this rule, but its behaviour was only measured here",
+  "builder": "~hobby programs list this rule, but its behaviour was only measured here",
+  "coral": "~the behaviour of this rule was only measured here",
+  "replica": "~papers were found only for related rules, with an odd number of neighbours or with six faces",
+  "orbium-stack": "this case only shows another view of this program’s own run",
+};
 const xplRefs = (id) => {
   const r = (CASE_REFS[id] || []).map(([k, w]) => `<a href="${xplEsc(REF_SRC[k][1])}" target="_blank" rel="noopener noreferrer">${xplEsc(REF_SRC[k][0])} ↗</a> (${xplEsc(w)})`);
   const c = CASE_CALC[id];
-  if (!r.length && !c) return '';
-  return `<div class="xpl-s">${r.length ? `<b>Sources:</b> ${r.join('; ')}.` : ''}${c ? ` <b>Recomputed:</b> ${xplEsc(c)}.` : ''}</div>`;
+  const n = CASE_NOPAPER[id];
+  if (!r.length && !c && !n) return '';
+  return `<div class="xpl-s">${r.length ? `<b>Sources:</b> ${r.join('; ')}.` : ''}${n ? `<b>${n[0] === '~' ? 'No paper found' : 'No paper possible'}:</b> ${xplEsc(n.replace('~', ''))}.` : ''}${c ? ` <b>Recomputed:</b> ${xplEsc(c)}.` : ''}</div>`;
 };
 const XPL_CASES = {
   'symmetry': [
@@ -2501,7 +2529,7 @@ const XPL_CASES = {
     'An octahedron is what a “ball” looks like when you may only step across faces. The shape therefore comes from the neighbourhood and not from physics.',
   ],
   '445': [
-    'One of the best-known 3-D rules, sparing in both birth and survival.',
+    'A 3-D rule from demo programs, sparing in both birth and survival.',
     'Exactly four neighbours are rare. Small groups can only just maintain themselves by moving, while the dying cells block the way back.',
     'More than half of all random starts die out, usually within 20 steps. The seed shown was selected because it survives, so do not take it for typical.',
   ],

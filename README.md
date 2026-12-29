@@ -40,7 +40,7 @@ Cyclic and continuous fields can be shown as a live 3-D height surface or stacke
 
 ## What you can do
 
-- **Case library:** 42 ready-made cases, from the Gosper glider gun and Rule 30 to cyclic spirals, Orbium and dividing Gray–Scott spots. Each case is explained in three short parts (what it is, why it happens, what to keep in mind), and each kind of automaton gives its mathematics and its assumptions. A Sources line under each case links what was looked up and lists what was recomputed.
+- **Case library:** 42 ready-made cases, from the Gosper glider gun and Rule 30 to cyclic spirals, Orbium and dividing Gray–Scott spots. Each case is explained in three short parts (what it is, why it happens, what to keep in mind), and each kind of automaton gives its mathematics and its assumptions. A Sources line under each case links what was looked up and lists what was recomputed. Cases without an outside paper are marked as such.
 - **Edit the rule:** type a rule string (`B3/S23`, `B4/S4/C5/M`, or the S/B/C/N form `4/4/5/M`), click birth and survival counts, flip the output tiles of a 1-D rule, set colours, range and threshold, or tune μ, σ, F and k. In Gray–Scott mode you can click anywhere on the F–k map.
 - **Inspect a cell:** click it in the 3-D view to see its state, its neighbours, its potential or growth, and what the rule will do next.
 - **Draw:** paint a seed, plant a spiral core, drop an Orbium, or seed reaction–diffusion spots while the simulation runs.
