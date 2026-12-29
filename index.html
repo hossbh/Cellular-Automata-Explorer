@@ -191,6 +191,8 @@ svg rect.off { fill: var(--field); stroke: var(--rule-2); stroke-width: 1; }
 .xpl-h { display: block; }
 .xpl-m { font-family: var(--f-math); font-size: 1.07em; color: var(--ink); overflow-wrap: anywhere; }
 .xpl-m sub, .xpl-m sup { font-size: .74em; line-height: 0; }
+.xpl-s { margin-top: 8px; font-size: 12px; line-height: 1.5; color: var(--ink-3); max-width: 110ch; overflow-wrap: anywhere; }
+.xpl-s a { color: var(--blue); }
 .xpl-t { margin-top: 8px; }
 .grp-b .xpl-t { font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
 .xpl-t summary { cursor: pointer; color: var(--blue); font-weight: 600; width: fit-content; }
@@ -2391,6 +2393,102 @@ const xplTopicCols = (id, head = 'The math') => (XPL_TOPICS[id] ? xplCols([head,
 // The background of a topic, folded away: name and blurb come from the page, the rest from XPL_TOPICS.
 const xplFold = (id, title, blurb, head) => (XPL_TOPICS[id] ? `<details class="xpl-t"><summary>${xplEsc(title)}</summary>${blurb ? `<p>${blurb}</p>` : ''}${xplTopicCols(id, head)}</details>` : '');
 const xplCase = (id) => (XPL_CASES[id] ? xplCols(['What it is', 'Why it happens', 'Keep in mind'], XPL_CASES[id]) : '');
+/* Sources: pages that were opened and read for a claim of each case, and values that were recomputed. */
+const REF_SRC = {
+  "life": ["Wikipedia: Conway's Game of Life", "https://en.wikipedia.org/wiki/Conway's_Game_of_Life"],
+  "like": ["Wikipedia: Life-like cellular automaton", "https://en.wikipedia.org/wiki/Life-like_cellular_automaton"],
+  "brain": ["Wikipedia: Brian's Brain", "https://en.wikipedia.org/wiki/Brian's_Brain"],
+  "r30": ["Wikipedia: Rule 30", "https://en.wikipedia.org/wiki/Rule_30"],
+  "r90": ["Wikipedia: Rule 90", "https://en.wikipedia.org/wiki/Rule_90"],
+  "r110": ["Wikipedia: Rule 110", "https://en.wikipedia.org/wiki/Rule_110"],
+  "r184": ["Wikipedia: Rule 184", "https://en.wikipedia.org/wiki/Rule_184"],
+  "second": ["Wikipedia: Second-order cellular automaton", "https://en.wikipedia.org/wiki/Second-order_cellular_automaton"],
+  "cyc": ["Wikipedia: Cyclic cellular automaton", "https://en.wikipedia.org/wiki/Cyclic_cellular_automaton"],
+  "lenia": ["Wikipedia: Lenia", "https://en.wikipedia.org/wiki/Lenia"],
+  "turing": ["Wikipedia: Turing pattern", "https://en.wikipedia.org/wiki/Turing_pattern"],
+  "gh": ["Wikipedia: Greenberg–Hastings cellular automaton", "https://en.wikipedia.org/wiki/Greenberg%E2%80%93Hastings_cellular_automaton"],
+  "async": ["Wikipedia: Asynchronous cellular automaton", "https://en.wikipedia.org/wiki/Asynchronous_cellular_automaton"],
+  "excit": ["Wikipedia: Excitable medium", "https://en.wikipedia.org/wiki/Excitable_medium"],
+  "bays": ["Bays 1987, Candidates for the Game of Life in Three Dimensions", "https://wpmedia.wolfram.com/sites/13/2018/02/01-3-1.pdf"],
+  "r54": ["A 2010 study of collisions in Rule 54 (arXiv)", "https://arxiv.org/abs/1012.0158"],
+  "osc": ["LifeWiki: Oscillator", "https://conwaylife.com/wiki/oscillator"],
+  "speed": ["LifeWiki: Speed of light", "https://conwaylife.com/wiki/Speed_of_light"],
+  "chan": ["Chan 2018, Lenia: Biology of Artificial Life (abstract)", "https://arxiv.org/abs/1812.05433"],
+  "ms": ["On Rule 30 as a cipher (arXiv)", "https://arxiv.org/pdf/2405.02875"],
+  "finger": ["Science News: how fingerprints form", "https://sciencenews.org/article/fingerprints-form-mystery"],
+  "ash": ["On the final density of Life (arXiv)", "https://arxiv.org/abs/1809.03266"],
+  "pearson": ["Pearson 1993, Complex Patterns in a Simple System", "https://arxiv.org/abs/patt-sol/9304003"],
+};
+const CASE_REFS = {
+  "bays": [["bays", "a glider and bounded growth are the two demands; 4555 and 5766 meet both"]],
+  "life-r": [["life", "the R-pentomino runs for 1103 generations"]],
+  "life-gun": [["life", "the 50-dollar prize, Gosper’s gun, gliders as signals, any computation"], ["speed", "c is one cell per generation"]],
+  "life-glider": [["speed", "c is the fastest possible speed; the glider moves at c/4"]],
+  "life-pulsar": [["life", "the most common oscillator of period 3"], ["osc", "the first one found with period 3"]],
+  "life-soup": [["ash", "about 2.87% of the cells remain alive"], ["life", "blocks, beehives and blinkers are common"]],
+  "life-async": [["async", "Life loses its typical behaviour without a common clock"]],
+  "brain": [["brain", "three states, birth with exactly two, most patterns move"]],
+  "highlife": [["like", "a small pattern that copies itself"]],
+  "seeds": [["like", "no cell survives, yet patterns explode"]],
+  "daynight": [["like", "live and dead cells play the same role"]],
+  "replicator": [["like", "every pattern is replaced by copies of itself"]],
+  "r30": [["r30", "the formula, and that it passes many tests for randomness"], ["ms", "an attack that recovers the state from known output"]],
+  "r90": [["r90", "Pascal’s triangle modulo 2 and additivity"]],
+  "r110": [["r110", "Cook’s proof through another universal system"]],
+  "r184": [["r184", "cars are conserved, the change at density one half, the link to Nagel–Schreckenberg"]],
+  "r54": [["r54", "moving particles, their collisions, and that universality is not shown"]],
+  "r150rev": [["second", "combining with the previous state makes any rule reversible"]],
+  "cyc-demons": [["cyc", "noise, then blocks, then spirals that take over"]],
+  "cyc-spiral": [["cyc", "a spiral keeps itself going"]],
+  "cyc-r3": [["cyc", "high thresholds prevent spirals"]],
+  "cyc-gh": [["gh", "resting, excited and refractory cells"], ["excit", "the refractory period, and spirals linked to dangerous heart rhythms"]],
+  "orbium": [["lenia", "a continuous automaton with a growth function"], ["chan", "over 400 species, many found by interactive search"]],
+  "lenia-soup": [["lenia", "the rule behind the picture"]],
+  "gs-mitosis": [["pearson", "spots grow and divide in two"]],
+  "gs-coral": [["pearson", "the map of regimes by F and k"]],
+  "gs-maze": [["turing", "the 1952 idea, a faster inhibitor, and evidence in fish skin"], ["finger", "fingerprint ridges follow a Turing pattern"]],
+};
+const CASE_CALC = {
+  "symmetry": "the symmetry is exact after 18 steps, and one changed cell destroys it",
+  "crystal": "after 16 steps an octahedron whose sites are 33% filled",
+  "445": "57 of 100 random starts died out, 56 of them within 20 steps",
+  "clouds": "starts at 40% and 45% vanish, 50% levels off at 51%",
+  "arch": "from 269 to about 12 500 live cells in 40 steps",
+  "pyro": "after 25 steps 1 873 live cells and 4 692 dying ones",
+  "builder": "live cells grow unevenly: 253, 669, 759, 838, 1 149 every ten steps",
+  "coral": "live cells roughly double every ten steps, from 518 to 6 145 in 40",
+  "replica": "the first shell has 26 cells",
+  "bays": "a 12% random start falls to 0.01% alive after 120 steps",
+  "life-r": "settles at generation 1103 with 116 cells",
+  "life-gun": "5 more cells every 30 steps",
+  "life-glider": "one diagonal cell in 4 steps",
+  "life-pulsar": "48, 56 and 72 cells",
+  "life-soup": "2.9% alive after 6 000 steps from a 35% start",
+  "life-async": "still 38% alive after 1 000 steps",
+  "starwars": "birth also at 3 fills the world and freezes; birth also at 6 changes little",
+  "highlife": "12 cells become two copies after 12 steps",
+  "daynight": "exchanging live and dead gives exactly the exchanged result",
+  "maze": "53% filled, and 0.3% of the cells die per step",
+  "replicator": "eight copies after 8 steps",
+  "r30": "the formula agrees with the rule on 500 random cells",
+  "r90": "row 40 equals the binomial coefficients modulo 2; dimension 1.585",
+  "r184": "flow 0.3, 0.5 and 0.3 at densities 0.3, 0.5 and 0.7",
+  "r30cyl": "a circle of 120 cells has 2¹²⁰ states",
+  "r150": "dimension 1.694",
+  "r150rev": "50 steps forwards and 50 back return the start exactly",
+  "cyc-demons": "6% of the cells move at step 50 and all of them at step 1 500",
+  "cyc-r3": "with threshold 8, at most 1.5% of the cells still move after 900 steps",
+  "cyc-helix": "the pattern repeats exactly every 12 steps",
+  "orbium": "survives at μ = 0.14 and σ = 0.017, dissolves at μ = 0.16 and σ = 0.014",
+  "orbium-stack": "the speed stays at 6.15 cells per unit of time, within 0.2%",
+  "lenia-soup": "of 60 random starts of six blobs, 51 died, 3 or 4 gave a creature and 5 spread",
+};
+const xplRefs = (id) => {
+  const r = (CASE_REFS[id] || []).map(([k, w]) => `<a href="${xplEsc(REF_SRC[k][1])}" target="_blank" rel="noopener noreferrer">${xplEsc(REF_SRC[k][0])} ↗</a> (${xplEsc(w)})`);
+  const c = CASE_CALC[id];
+  if (!r.length && !c) return '';
+  return `<div class="xpl-s">${r.length ? `<b>Sources:</b> ${r.join('; ')}.` : ''}${c ? ` <b>Recomputed:</b> ${xplEsc(c)}.` : ''}</div>`;
+};
 const XPL_CASES = {
   'symmetry': [
     'A solid cube of eight cells and a rule under which nothing survives.',
@@ -2405,7 +2503,7 @@ const XPL_CASES = {
   '445': [
     'One of the best-known 3-D rules, sparing in both birth and survival.',
     'Exactly four neighbours are rare. Small groups can only just maintain themselves by moving, while the dying cells block the way back.',
-    'Most random starts die out. The seed shown was selected because it survives, so do not take it for typical.',
+    'More than half of all random starts die out, usually within 20 steps. The seed shown was selected because it survives, so do not take it for typical.',
   ],
   'clouds': [
     'Birth and survival only in crowded surroundings: a majority vote with exceptions.',
@@ -2480,7 +2578,7 @@ const XPL_CASES = {
   'starwars': [
     'A relative of Brian’s Brain in which cells can survive.',
     'Survival with 3 to 5 allows larger bodies, dying cells protect their rear. So many different moving forms arise.',
-    'The variety is a property of this one rule. Neighbouring rules, with a single number changed, are usually boring.',
+    'The variety depends on the rule. With birth also at 3 neighbours the world fills up and freezes, while birth also at 6 changes little.',
   ],
   'highlife': [
     'Life with one more condition for birth: also with six neighbours.',
@@ -2560,7 +2658,7 @@ const XPL_CASES = {
   'cyc-r3': [
     'Larger neighbourhoods and a higher threshold.',
     'Five of 48 neighbours must agree. Single random cells no longer have any effect, and the waves become broad and smooth.',
-    'A higher threshold makes the start harder. In a quick test with 8 instead of 5, everything came to a standstill.',
+    'A higher threshold makes the start harder. In a test with 8 instead of 5, almost everything came to a standstill.',
   ],
   'cyc-gh': [
     'A model for tissue that can be excited: nerve or heart muscle.',
@@ -2575,7 +2673,7 @@ const XPL_CASES = {
   'orbium': [
     'A smooth, living-looking form in a world of continuous values.',
     'Growth is positive only when the surroundings have a density near μ = 0.15. In front of the creature this is the case, behind it there is too much, so it moves on.',
-    'The balance is delicate: a slightly different μ or σ dissolves it. Orbium was found by searching, not calculated.',
+    'The balance is delicate, and more so in one direction: μ = 0.16 or σ = 0.014 dissolves it, while μ = 0.14 or σ = 0.017 does not. Such forms were found by searching, not calculated.',
   ],
   'orbium-stack': [
     'The path of the creature as a tube in space-time.',
@@ -2600,7 +2698,7 @@ const XPL_CASES = {
   'gs-maze': [
     'Stripes with a constant spacing.',
     'Turing’s idea of 1952: diffusion, which normally evens things out, can create patterns if the inhibiting substance spreads faster than the activating one.',
-    'The width of the stripes follows from the diffusion rates, not from the size of the area. For fingerprints and zebras there is evidence of such mechanisms, but the details are open.',
+    'The width of the stripes follows from the diffusion and reaction rates, not from the size of the area. For fish skin and fingerprints there is good evidence of such a mechanism; for zebras it is only a suggestion.',
   ],
 };
 const XPL_TOPICS = {
@@ -2636,7 +2734,7 @@ function buildCaseSelect() {
   $('caseSel').onchange = (e) => { if (e.target.value) applyCase(e.target.value); };
   $('caseReset').onclick = () => { if (G.caseId) applyCase(G.caseId); else { M[G.mode] = clone(DEF[G.mode]); applyMode(true); } };
 }
-const noteOf = (cs) => cs.note + xplCase(cs.id) + xplFold(cs.g, `Background: ${MODE_NAME[cs.g]}`);
+const noteOf = (cs) => cs.note + xplCase(cs.id) + xplRefs(cs.id) + xplFold(cs.g, `Background: ${MODE_NAME[cs.g]}`);
 function markCustom() {
   if (!stateReady) return;
   $('optCustom').hidden = false; $('caseSel').value = '';
