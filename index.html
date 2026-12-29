@@ -185,6 +185,16 @@ svg rect.off { fill: var(--field); stroke: var(--rule-2); stroke-width: 1; }
 .cap { margin: 10px 0 0; font-size: 12.5px; color: var(--ink-3); max-width: 100ch; }
 .intro { margin: 0 0 12px; padding: 8px 12px; border-left: 3px solid var(--blue); background: var(--card); max-width: 130ch; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
 .intro b { color: var(--ink); font-weight: 650; }
+/* explanations under the short note */
+.xpl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 8px 22px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--rule-2); }
+.xpl p, .xpl-t p { margin: 2px 0 0; max-width: 68ch; }
+.xpl-h { display: block; }
+.xpl-m { font-family: var(--f-math); font-size: 1.07em; color: var(--ink); overflow-wrap: anywhere; }
+.xpl-m sub, .xpl-m sup { font-size: .74em; line-height: 0; }
+.xpl-t { margin-top: 8px; }
+.grp-b .xpl-t { font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
+.xpl-t summary { cursor: pointer; color: var(--blue); font-weight: 600; width: fit-content; }
+.xpl-t summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .chip { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 10px; font-size: 11px; font-weight: 650; letter-spacing: .02em; border: 1px solid currentColor; white-space: nowrap; vertical-align: middle; }
 .chip.ok { color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); }
 .chip.warn { color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent); }
@@ -2348,6 +2358,275 @@ function renderTitles() {
 function updateRevBtn() { $('revBtn').hidden = !(G.mode === '1d' && cfg().rev); }
 
 /* =====================================================================
+   Explanations: every case answers three questions (what it is, why it
+   happens, what to keep in mind) and every topic gives its mathematics and
+   its assumptions. Text between backticks is mathematics: _ and ^ start a
+   subscript or superscript, with {} around more than one character.
+   ===================================================================== */
+const XPL_ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
+const xplEsc = (s) => String(s).replace(/[&<>"]/g, (c) => XPL_ESC[c]);
+function xplMath(s) {
+  let h = '';
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if ((c === '_' || c === '^') && i + 1 < s.length) {
+      const tag = c === '_' ? 'sub' : 'sup';
+      let body;
+      if (s[i + 1] === '{') {
+        let d = 1, j = i + 2;
+        while (j < s.length && d) { if (s[j] === '{') d++; else if (s[j] === '}') d--; j++; }
+        body = s.slice(i + 2, j - 1); i = j - 1;
+      } else { body = s[i + 1]; i++; }
+      h += `<${tag}>${xplMath(body)}</${tag}>`;
+    } else if (/[A-Za-z]/.test(c)) {
+      let j = i; while (j < s.length && /[A-Za-z]/.test(s[j])) j++;
+      const w = s.slice(i, j); h += w.length === 1 ? `<i>${w}</i>` : w; i = j - 1;
+    } else h += xplEsc(c);
+  }
+  return h;
+}
+const xplText = (s) => s.split('`').map((t, i) => (i % 2 ? `<span class="xpl-m">${xplMath(t)}</span>` : xplEsc(t))).join('');
+const xplCols = (heads, texts) => `<div class="xpl">${heads.map((t, i) => `<div><b class="xpl-h">${t}</b><p>${xplText(texts[i])}</p></div>`).join('')}</div>`;
+const xplTopicCols = (id, head = 'The math') => (XPL_TOPICS[id] ? xplCols([head, 'Assumptions and limits'], XPL_TOPICS[id]) : '');
+// The background of a topic, folded away: name and blurb come from the page, the rest from XPL_TOPICS.
+const xplFold = (id, title, blurb, head) => (XPL_TOPICS[id] ? `<details class="xpl-t"><summary>${xplEsc(title)}</summary>${blurb ? `<p>${blurb}</p>` : ''}${xplTopicCols(id, head)}</details>` : '');
+const xplCase = (id) => (XPL_CASES[id] ? xplCols(['What it is', 'Why it happens', 'Keep in mind'], XPL_CASES[id]) : '');
+const XPL_CASES = {
+  'symmetry': [
+    'A solid cube of eight cells and a rule under which nothing survives.',
+    'Birth happens at the outside, where exactly two live neighbours are close. The eight dying states prevent the wave from running back, so it goes outwards.',
+    'The symmetry proves nothing deep: rule and start treat all directions alike, so the result must do so too. A single changed cell destroys it.',
+  ],
+  'crystal': [
+    'Growth from one point where nothing ever dies.',
+    'A cell with 1 or 3 occupied faces is filled, one with 2 is not. That leaves regular gaps, and the inside looks like a fractal.',
+    'An octahedron is what a “ball” looks like when you may only step across faces. The shape therefore comes from the neighbourhood and not from physics.',
+  ],
+  '445': [
+    'One of the best-known 3-D rules, sparing in both birth and survival.',
+    'Exactly four neighbours are rare. Small groups can only just maintain themselves by moving, while the dying cells block the way back.',
+    'Most random starts die out. The seed shown was selected because it survives, so do not take it for typical.',
+  ],
+  'clouds': [
+    'Birth and survival only in crowded surroundings: a majority vote with exceptions.',
+    'With random filling there are 13 of 26 on average. Slightly denser places fill up, slightly emptier ones clear, and the boundaries become smooth.',
+    'The process resembles the separation of oil and water. It depends sensitively on the start: at 40% instead of 50% everything would vanish.',
+  ],
+  'arch': [
+    'A rule that forms columns and beams.',
+    'Three neighbours are enough for birth, but a cell needs four to six to survive. Thin edges die, and straight walls support themselves.',
+    'The names of such rules describe an impression. Nothing is being built, and a different seed looks quite different.',
+  ],
+  'pyro': [
+    'A rule with ten states, eight of them dying.',
+    'Active cells are few and lie on the outside. What you mostly see is their trail, coloured by the time since death.',
+    'The glow is thus a record of the past. Without dying cells a thin moving shell remains.',
+  ],
+  'builder': [
+    'Birth and survival with scattered numbers of neighbours.',
+    'Because neither few nor many neighbours are favoured in general, there is no simple growth. Fronts advance, stop and leave gaps.',
+    'It is an example of a rule whose behaviour cannot be guessed from its numbers. You have to run it.',
+  ],
+  'coral': [
+    'Slow growth that is held in place by its own neighbours.',
+    'Survival is possible with 5 to 8, birth from 6. New cells appear mostly where branches already are, so the surface gets rougher.',
+    'Real corals grow because of light and flow. The likeness is one of shape and not of cause.',
+  ],
+  'replica': [
+    'The simplest rule for growth: born with exactly one neighbour, nothing survives.',
+    'After the first step 26 cells form a shell, and then the waves interfere: where two overlap, there is no birth. The pattern repeats itself at several scales.',
+    'In the limit it is a fractal. The world’s edge limits this, since after about 20 steps the pattern meets itself.',
+  ],
+  'bays': [
+    'Carter Bays’s search for a true counterpart to Life in space.',
+    'He demanded that growth not be unlimited and that gliders exist. Few of the many rules satisfy both, and 4555 is one of them.',
+    'Less is known about it than about Conway’s Life. In three dimensions the search for interesting patterns is much more expensive.',
+  ],
+  'life-r': [
+    'Five cells that seem harmless and keep a large area busy for more than a thousand generations.',
+    'Debris collides with debris again and again. There is no shortcut known that would tell you the end without running it.',
+    'The 1103 generations hold on an unlimited grid. Here the world has 64 × 64 cells and wrapped edges, so the course differs as soon as the pattern meets itself.',
+  ],
+  'life-gun': [
+    'The answer to Conway’s question of whether a finite pattern can grow without limit. Gosper’s group won his prize of 50 dollars.',
+    'Two moving parts bounce between two blocks. When they meet, exactly one glider remains.',
+    'Streams of gliders can carry signals, and with them Life can compute anything a computer can. The gun is the clock.',
+  ],
+  'life-glider': [
+    'The smallest moving pattern, five cells in size.',
+    'Nothing moves in reality: cells go on and off in place. What travels is the shape, in the way a wave moves on water.',
+    'c is the greatest possible speed, one cell per generation. The glider’s c/4 is the highest speed for diagonal ships.',
+  ],
+  'life-pulsar': [
+    'The most common oscillator with a period longer than two.',
+    '48 to 72 cells take turns so that after three steps the same picture returns. Four equal quarters support each other.',
+    'A single wrong cell usually destroys it. Stable means here “returns if nobody disturbs it”.',
+  ],
+  'life-soup': [
+    '35% of the cells are switched on at random. What survives?',
+    'Most cells have too many or too few neighbours and die. After the chaos small stable forms remain, since they no longer influence each other.',
+    'Blocks, beehives and blinkers dominate because they arise from many starts. After a long time, about 3% of the cells remain alive.',
+  ],
+  'life-async': [
+    'Conway’s rule, but in each step half of the cells sleep.',
+    'A blinker needs four cells that change at the same moment. If one is late, the neighbours see something else and the pattern falls apart.',
+    'The rule alone does not determine the behaviour; the clock is part of the model. In nature there is rarely a common clock.',
+  ],
+  'brain': [
+    'On, resting, off: three states like a nerve cell.',
+    'A cell fires if exactly two neighbours do, and then has to pause. The pause prevents the wave from going back, so almost everything moves.',
+    'There are practically no stationary patterns. In a small, closed world the activity can go on for a very long time.',
+  ],
+  'starwars': [
+    'A relative of Brian’s Brain in which cells can survive.',
+    'Survival with 3 to 5 allows larger bodies, dying cells protect their rear. So many different moving forms arise.',
+    'The variety is a property of this one rule. Neighbouring rules, with a single number changed, are usually boring.',
+  ],
+  'highlife': [
+    'Life with one more condition for birth: also with six neighbours.',
+    'Six neighbours are rare in sparse patterns, so much remains as in Life. In dense places, however, a small pattern arises that copies itself after 12 steps.',
+    'In Life, self-copying patterns are known as well, but they are huge and were constructed. A tiny change to the rule can thus have a great effect.',
+  ],
+  'seeds': [
+    'No cell lives longer than one step, and still the pattern spreads.',
+    'Every pair of cells can create new ones at its sides. Many births outweigh the certain death.',
+    '“Every individual dies at once” and “the population explodes” are not in contradiction. The individual’s lifetime says little about the whole.',
+  ],
+  'daynight': [
+    'A rule in which black and white have the same rights.',
+    'If you exchange live and dead and look at the neighbours, B and S swap exactly. An island in the sea behaves like a lake on land.',
+    'From a half-filled start large areas form with slowly straightening borders. The symmetry applies to the rule, not to each single picture.',
+  ],
+  'maze': [
+    'Cells almost never die and are born as in Life.',
+    'Growth stops where more than five neighbours would be alive. Between the corridors there remains room exactly one cell wide.',
+    'The result is not a maze with a planned solution. There are dead ends, closed parts and loops, depending on the start.',
+  ],
+  'replicator': [
+    'Only whether the number of live neighbours is odd counts.',
+    'The rule is linear: the future of a sum is the sum of the futures (modulo 2). After 2ⁿ steps, eight shifted copies of the start remain.',
+    'Any pattern is copied, even your name. That has nothing to do with life; it is arithmetic with even and odd.',
+  ],
+  'r30': [
+    'From one black cell comes a pattern that looks like chance.',
+    'New cell = left XOR (centre OR right). The OR makes the rule non-linear, so no shortcut like that for Rule 90 is known.',
+    '“Looks random” passes many statistical tests but is no proof. As a cipher it was broken, since neighbouring columns reveal the state.',
+  ],
+  'r90': [
+    'Each cell is the sum of its two upper neighbours, modulo 2.',
+    'In row t there are the binomial coefficients, coloured by even or odd. Pascal’s triangle modulo 2 is Sierpiński’s triangle.',
+    'Because the rule is linear, row t can be calculated directly without the ones before. That is impossible for rules like 110 in general.',
+  ],
+  'r110': [
+    'A simple rule that can do everything a computer can.',
+    'Moving structures carry information, and their collisions compute. Cook showed that they can imitate a known universal system.',
+    'The proof needs an infinite, carefully prepared start. From a random row you see gliders but no calculation.',
+  ],
+  'r184': [
+    'Cars on a single-lane road, each moving one cell if there is space.',
+    'Cars are neither created nor lost, so the density stays constant. Below one half every car eventually gets a gap; above it, gaps are the scarce good.',
+    'Everyone has the same speed and nobody makes mistakes. Phantom jams need chance, as in the Nagel–Schreckenberg model.',
+  ],
+  'r30cyl': [
+    'A row whose ends are joined is a circle, and its history a cylinder.',
+    'After 60 steps the two edges of the triangle meet at the back. From then on the pattern no longer develops as on an infinite row.',
+    'With 120 cells there are finitely many states (2¹²⁰), so everything must repeat at some time. In practice you will not live to see it.',
+  ],
+  'r150': [
+    'A cell becomes the sum of itself and both neighbours, modulo 2.',
+    'Row t contains the coefficients of `(1 + x + x²)^t` modulo 2. The pattern is self-similar with dimension about 1.69, against 1.585 for Rule 90.',
+    'As the rule is linear, two starting cells give simply the overlay of two pictures. Nothing really interacts here.',
+  ],
+  'r54': [
+    'A regular background with moving disturbances.',
+    'The disturbances travel at fixed speeds, and collisions change or erase them. That resembles particles in physics.',
+    'Whether the rule is universal like 110 is not known. “Complex” is a judgement by eye.',
+  ],
+  'r150rev': [
+    'A rule that knows its own past.',
+    '`new = rule(now) XOR before`. Hence `before = rule(now) XOR new`: the same formula computes backwards.',
+    'Two rows are needed as a state, not one. The laws of mechanics are reversible in the same way, and yet a broken cup does not repair itself: there you lack the exact state.',
+  ],
+  'cyc-demons': [
+    'Rock, paper, scissors with 14 colours, starting from noise.',
+    'At first almost nothing happens, because a neighbour with exactly the next colour is rare. Where all 14 follow one another around a point, a spiral turns for ever and pushes out everything else.',
+    'Too many colours on too small a grid and everything freezes. For the spirals to appear you need enough space and time.',
+  ],
+  'cyc-spiral': [
+    'All colours arranged around one point.',
+    'Each cell follows the one ahead, so the colours rotate about the centre. At the centre all colours meet, and it never comes to rest.',
+    'Such a defect cannot be removed by small changes, only together with one of opposite direction. It is protected by topology.',
+  ],
+  'cyc-r3': [
+    'Larger neighbourhoods and a higher threshold.',
+    'Five of 48 neighbours must agree. Single random cells no longer have any effect, and the waves become broad and smooth.',
+    'A higher threshold makes the start harder. In a quick test with 8 instead of 5, everything came to a standstill.',
+  ],
+  'cyc-gh': [
+    'A model for tissue that can be excited: nerve or heart muscle.',
+    'After an impulse the cell has to recover. So a wave leaves an inactive zone behind it, cannot turn round, and two waves that meet cancel out.',
+    'Rotating spirals in the heart are linked to dangerous arrhythmias. For medical statements you need models with real currents.',
+  ],
+  'cyc-helix': [
+    'Spirals with time as the third axis.',
+    'An arm rotates evenly. Stacked, it becomes a spiral staircase whose height per turn is the period, here 12 steps.',
+    'The two spirals turn in opposite directions, as the total rotation must be zero on a closed surface. They can only disappear as a pair.',
+  ],
+  'orbium': [
+    'A smooth, living-looking form in a world of continuous values.',
+    'Growth is positive only when the surroundings have a density near μ = 0.15. In front of the creature this is the case, behind it there is too much, so it moves on.',
+    'The balance is delicate: a slightly different μ or σ dissolves it. Orbium was found by searching, not calculated.',
+  ],
+  'orbium-stack': [
+    'The path of the creature as a tube in space-time.',
+    'A constant slope means constant speed, and a constant cross-section means a stable shape. Both can be read off at a glance.',
+    'Only values above 0.3 are drawn. The faint halo that belongs to the creature is missing from the picture.',
+  ],
+  'lenia-soup': [
+    'Random blobs under the same rule.',
+    'Most have the wrong density and fade or spread. If one happens to come close to Orbium’s shape, it is pulled into it: the shape is an attractor.',
+    'A lucky seed was chosen. The share of starts that give a creature is small.',
+  ],
+  'gs-mitosis': [
+    'Two substances that react and spread at different speeds.',
+    'v multiplies by consuming u. In a spot u becomes scarce, while there is fresh supply at the edge, so the spot stretches and divides.',
+    'The likeness to cells is purely outward. There is no membrane, no inheritance and no metabolism.',
+  ],
+  'gs-coral': [
+    'A little more supply, and spots become worms.',
+    'Tips always reach fresh u and grow, the sides get too little. If two arms approach each other, they stop, because both use up the same supply.',
+    'The picture depends on F and k to the third decimal place. The boundaries between the regimes were mapped by Pearson in 1993.',
+  ],
+  'gs-maze': [
+    'Stripes with a constant spacing.',
+    'Turing’s idea of 1952: diffusion, which normally evens things out, can create patterns if the inhibiting substance spreads faster than the activating one.',
+    'The width of the stripes follows from the diffusion rates, not from the size of the area. For fingerprints and zebras there is evidence of such mechanisms, but the details are open.',
+  ],
+};
+const XPL_TOPICS = {
+  '3d': [
+    'A rule B/S/C: birth with a number of live neighbours in B, survival with one in S, C states in all. A cell that dies passes through `C − 2` dying states that do not count as alive. Neighbours: 26 (Moore) or 6 faces (von Neumann).',
+    'There are 2⁵⁴ rules of this kind with 26 neighbours even for two states. The ones shown were found by trying; there is no theory that predicts their look.',
+  ],
+  '2d': [
+    'The same rules in the plane with 8 neighbours. Conway’s Life is B3/S23. Time is the third axis: the height of a layer is its generation, so speed appears as a slope.',
+    'All cells change at the same time, and the world is finite. With wrapped edges everything that leaves comes back and can disturb the pattern.',
+  ],
+  '1d': [
+    'Three cells have `2³ = 8` patterns, and a rule fixes the next state for each: `2⁸ = 256` rules. Written as bits from 111 to 000 they give the rule number, so 30 = 00011110₂.',
+    'Wolfram’s four classes (uniform, periodic, chaotic, complex) are a description by eye. Which class a rule belongs to cannot be decided in general.',
+  ],
+  'cyc': [
+    'K colours in a ring. A cell with colour c moves to `c + 1 (mod K)` if at least T neighbours within range R already have that colour. In the excitable variant only colour 0 waits; all others move on by themselves.',
+    'Colours have no meaning except their order. The spirals look like chemical waves, but no substance diffuses here.',
+  ],
+  'cont': [
+    'Lenia: `A ← clip(A + dt·G(K * A))`, `G(u) = 2e^{−(u−μ)²/2σ²} − 1`, with state A, ring-shaped kernel K and growth G. Gray–Scott: `u′ = D_u∇²u − uv² + F(1 − u)`, `v′ = D_v∇²v + uv² − (F + k)v`.',
+    'Space and time are still discrete, only the values are continuous. Too large a dt can produce patterns that exist only in the computer.',
+  ],
+};
+
+/* =====================================================================
    Cases, modes, URL state
    ===================================================================== */
 function buildCaseSelect() {
@@ -2357,11 +2636,13 @@ function buildCaseSelect() {
   $('caseSel').onchange = (e) => { if (e.target.value) applyCase(e.target.value); };
   $('caseReset').onclick = () => { if (G.caseId) applyCase(G.caseId); else { M[G.mode] = clone(DEF[G.mode]); applyMode(true); } };
 }
+const noteOf = (cs) => cs.note + xplCase(cs.id) + xplFold(cs.g, `Background: ${MODE_NAME[cs.g]}`);
 function markCustom() {
   if (!stateReady) return;
   $('optCustom').hidden = false; $('caseSel').value = '';
   const cs = CASE_BY_ID[G.caseId];
   $('caseNote').innerHTML = cs && cs.g === G.mode ? `<b>Modified from “${esc(cs.name)}”.</b> Reset restores the original. ${cs.note.replace(/<b>.*?<\/b>\s*/, '')}` : '<b>Your own settings.</b> Use Copy link to save them.';
+  $('caseNote').innerHTML += xplTopicCols(G.mode);
 }
 function setSpeed(v) { G.speed = v; $('speed').value = v; $('speedV').textContent = v + ' /s'; }
 function applyCase(id, opts = {}) {
@@ -2374,12 +2655,12 @@ function applyCase(id, opts = {}) {
   if (cs.g === '3d') SL.y = M['3d'].N >> 1;
   applyMode(false);
   $('caseSel').value = id; $('optCustom').hidden = true;
-  $('caseNote').innerHTML = cs.note;
+  $('caseNote').innerHTML = noteOf(cs);
   if (!opts.paused && cs.g !== '1d') setPlaying(true); else setPlaying(false);
 }
 function applyMode(fromSeg, keepNote) {
   segBind('modeSeg', G.mode, onModeSeg);
-  if (fromSeg) $('caseNote').innerHTML = '<b>Your own settings.</b>';
+  if (fromSeg) $('caseNote').innerHTML = '<b>Your own settings.</b>' + xplTopicCols(G.mode);
   renderTitles();
   renderRuleGroup(); renderSpaceGroup(); renderInitGroup(); renderLookGroup(); renderColorSeg();
   resetSim(); buildHelpers(); setView('iso'); renderFig3(); renderF4(); renderChips(); updateRevBtn();
@@ -2391,7 +2672,7 @@ function onModeSeg(m) {
   applyMode(false);
   const cs = CASE_BY_ID[G.caseId];
   $('optCustom').hidden = false; $('caseSel').value = '';
-  $('caseNote').innerHTML = `<b>Back to the ${MODE_NAME[m]} settings you had.</b> ` + (cs ? `Reset restores “${esc(cs.name)}” as it was first loaded.` : 'Pick a case to start fresh.');
+  $('caseNote').innerHTML = `<b>Back to the ${MODE_NAME[m]} settings you had.</b> ` + (cs ? `Reset restores “${esc(cs.name)}” as it was first loaded.` : 'Pick a case to start fresh.') + xplTopicCols(m);
   if (m !== '1d') setPlaying(true);
 }
 function encodeState() {
@@ -2520,9 +2801,9 @@ if (fromHash) {
   applyMode(false);
   const cs = CASE_BY_ID[G.caseId];
   const pristine = cs && cs.g === G.mode && JSON.stringify(Object.assign(clone(DEF[cs.g]), clone(cs.c))) === JSON.stringify(cfg()) && G.seed === (cs.seed !== undefined ? cs.seed : 1);
-  if (pristine) { $('caseSel').value = G.caseId; $('optCustom').hidden = true; $('caseNote').innerHTML = cs.note; }
+  if (pristine) { $('caseSel').value = G.caseId; $('optCustom').hidden = true; $('caseNote').innerHTML = noteOf(cs); }
   else if (cs && cs.g === G.mode) markCustom();
-  else { G.caseId = caseOf[G.mode] = ''; $('optCustom').hidden = false; $('caseSel').value = ''; $('caseNote').innerHTML = '<b>Opened from a shared link.</b> Pick a case to start fresh.'; }
+  else { G.caseId = caseOf[G.mode] = ''; $('optCustom').hidden = false; $('caseSel').value = ''; $('caseNote').innerHTML = '<b>Opened from a shared link.</b> Pick a case to start fresh.' + xplTopicCols(G.mode); }
   setSpeed(G.speed); $('tBox').checked = G.box; $('tFloor').checked = G.floor; $('tSpin').checked = G.spin;
   if (V.ok) { V.mat.map = G.outlines ? V.tex : null; V.mat.needsUpdate = true; }
   setPlaying(G.mode !== '1d');
